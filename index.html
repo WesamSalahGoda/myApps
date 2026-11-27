@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطبيقاتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>تطبيقاتي</h1>
+  <input id="q" type="search" placeholder="ابحث عن تطبيق" aria-label="بحث">
+  <button id="theme" aria-label="تبديل الوضع الفاتح/الداكن"></button>
+</header>
+<nav id="chips" class="chips" aria-label="التصنيفات"></nav>
+<main id="list"></main>
+<div id="sheet" class="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true">
+    <button id="close" class="close" aria-label="إغلاق">×</button>
+    <div class="head"><img id="sIcon" alt=""><div><h2 id="sName"></h2><p id="sCat"></p></div></div>
+    <a id="sInstall" class="install" download>تثبيت</a>
+    <p id="sDesc" class="desc"></p>
+    <p class="note">بعد التحميل افتح الملف، وإن طلب منك الجهاز فعّل «السماح بالتثبيت من هذا المصدر». التطبيقات لأجهزة أندرويد.</p>
+  </div>
+</div>
+<script src="apps.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
