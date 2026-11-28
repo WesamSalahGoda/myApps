@@ -188,6 +188,12 @@ $("#addCat").onclick = () => {
   cats.push(v); $("#newCat").value = ""; refresh();
 };
 $("#base").oninput = (e) => { base = e.target.value.trim(); output(); };
+$("#base").onchange = (e) => {
+  // يجب أن يكون رابط المجلد وينتهي بـ / وليس رابط ملف APK
+  let v = e.target.value.trim().replace(/[^\/]*\.apk$/i, "");
+  if (v && !v.endsWith("/")) v += "/";
+  base = v; e.target.value = v; output();
+};
 
 $("#copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("#out").value); }
