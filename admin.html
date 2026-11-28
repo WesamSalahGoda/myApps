@@ -59,6 +59,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
   <select id="fCat"></select>
   <label for="fDesc">الوصف</label>
   <textarea id="fDesc" rows="4"></textarea>
+  <label for="fShots">عدد لقطات الشاشة (0 إلى 12)</label>
+  <input id="fShots" type="number" min="0" max="12" value="0" dir="ltr">
+  <p class="hint">ارفع الصور إلى مجلد Shots/المعرّف بأسماء 1.jpg و2.jpg و3.jpg ... بالترتيب.</p>
   <label class="chk"><input type="checkbox" id="fAvail" checked> متاح للتحميل</label>
   <div class="bar" style="margin-top:14px">
     <button id="save" class="main">إضافة التطبيق</button>
@@ -90,8 +93,10 @@ let editing = -1;
 
 function btn(text, cls, fn) { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; }
 
+function shotsOf(a) { return Math.min(Math.max(parseInt(a.shots, 10) || 0, 0), 12); }
+
 function output() {
-  const lines = apps.map(a => `  { id: ${J(a.id)}, name: ${J(a.name)}, cat: ${a.cat}, available: ${a.available !== false}, desc: ${J(a.desc)} }`).join(",\n");
+  const lines = apps.map(a => `  { id: ${J(a.id)}, name: ${J(a.name)}, cat: ${a.cat}, available: ${a.available !== false}, shots: ${shotsOf(a)}, desc: ${J(a.desc)} }`).join(",\n");
   $("#out").value =
 `// رابط مجلد ملفات APK في GitHub Releases
 const APK_BASE = ${J(base)};
@@ -150,7 +155,7 @@ function renderApps() {
     const t = document.createElement("div"); t.className = "grow";
     t.innerHTML = "<strong></strong> <small></small>";
     t.firstChild.textContent = a.name;
-    t.lastChild.textContent = `${a.id} · ${cats[a.cat] ?? "؟"}${a.available === false ? " · غير متاح" : ""}`;
+    t.lastChild.textContent = `${a.id} · ${cats[a.cat] ?? "؟"}${a.available === false ? " · غير متاح" : ""} · ${shotsOf(a)} لقطات`;
     row.append(t, avail(a),
       btn("تعديل", "", () => startEdit(i)),
       btn("حذف", "del", () => { if (confirm(`حذف «${a.name}» من القائمة؟`)) { apps.splice(i, 1); if (editing === i) resetForm(); refresh(); } }));
@@ -160,14 +165,14 @@ function renderApps() {
 
 function startEdit(i) {
   editing = i; const a = apps[i];
-  $("#fId").value = a.id; $("#fName").value = a.name; $("#fCat").value = a.cat; $("#fDesc").value = a.desc; $("#fAvail").checked = a.available !== false;
+  $("#fId").value = a.id; $("#fName").value = a.name; $("#fCat").value = a.cat; $("#fDesc").value = a.desc; $("#fAvail").checked = a.available !== false; $("#fShots").value = shotsOf(a);
   $("#formTitle").textContent = "تعديل: " + a.name;
   $("#save").textContent = "حفظ التعديل"; $("#cancel").hidden = false;
   $("#fName").scrollIntoView({ behavior: "smooth", block: "center" }); $("#fName").focus();
 }
 function resetForm() {
   editing = -1;
-  ["#fId", "#fName", "#fDesc"].forEach(s => $(s).value = ""); $("#fAvail").checked = true;
+  ["#fId", "#fName", "#fDesc"].forEach(s => $(s).value = ""); $("#fAvail").checked = true; $("#fShots").value = 0;
   $("#formTitle").textContent = "إضافة تطبيق"; $("#save").textContent = "إضافة التطبيق"; $("#cancel").hidden = true;
 }
 
@@ -177,7 +182,7 @@ $("#save").onclick = () => {
   if (!/^[A-Za-z0-9_-]+$/.test(id)) return alert("المعرّف: حروف إنجليزية وأرقام و _ و - فقط، بدون مسافات.");
   if (!name || !desc) return alert("اكتب اسم التطبيق ووصفه.");
   if (apps.some((a, i) => a.id === id && i !== editing)) return alert("هذا المعرّف مستخدم لتطبيق آخر.");
-  const app = { id, name, cat: Number($("#fCat").value), desc, available: $("#fAvail").checked };
+  const app = { id, name, cat: Number($("#fCat").value), desc, available: $("#fAvail").checked, shots: shotsOf({ shots: $("#fShots").value }) };
   if (editing >= 0) apps[editing] = app; else apps.push(app);
   resetForm(); refresh();
 };

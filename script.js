@@ -63,13 +63,71 @@ function openSheet(a, from) {
   ins.textContent = off ? "غير متاح حالياً" : "تثبيت";
   if (off) { ins.removeAttribute("href"); ins.removeAttribute("download"); ins.setAttribute("aria-disabled", "true"); }
   else { ins.href = APK_BASE + a.id + ".apk"; ins.setAttribute("download", ""); ins.removeAttribute("aria-disabled"); }
+  paintShots(a);
+  shotsBox.scrollLeft = 0;
   sheet.hidden = false;
   $("#close").focus();
 }
+
+/* لقطات الشاشة: Shots/<id>/1.jpg ... بعدد shots */
+const shotsBox = $("#sShots"), viewer = $("#viewer"), vImg = $("#vImg");
+let gallery = [], gi = 0, viewerFrom = null;
+function paintShots(a) {
+  shotsBox.innerHTML = ""; gallery = [];
+  const n = Math.min(Math.max(parseInt(a.shots, 10) || 0, 0), 12);
+  for (let i = 1; i <= n; i++) {
+    const src = `Shots/${a.id}/${i}.jpg`;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", `تكبير لقطة الشاشة ${i} من ${n}`);
+    const im = new Image();
+    im.alt = ""; im.loading = "lazy"; im.src = src;
+    im.onerror = () => {   // صورة غير موجودة: نتجاهلها دون كسر الصفحة
+      b.remove(); gallery = gallery.filter(s => s !== src);
+      shotsBox.hidden = !shotsBox.children.length;
+    };
+    b.appendChild(im);
+    b.onclick = () => openViewer(gallery.indexOf(src), b);
+    gallery.push(src); shotsBox.appendChild(b);
+  }
+  shotsBox.hidden = !n;
+}
+function showShot(i) {
+  gi = (i + gallery.length) % gallery.length;
+  vImg.src = gallery[gi];
+  $("#vCount").textContent = `${gi + 1} / ${gallery.length}`;
+  viewer.classList.toggle("single", gallery.length < 2);
+}
+function openViewer(i, from) {
+  if (!gallery.length) return;
+  viewerFrom = from; showShot(Math.max(i, 0)); viewer.hidden = false; $("#vClose").focus();
+}
+function closeViewer() {
+  viewer.hidden = true; vImg.removeAttribute("src");
+  if (viewerFrom && viewerFrom.isConnected) viewerFrom.focus();
+}
+$("#vClose").onclick = closeViewer;
+$("#vNext").onclick = () => showShot(gi + 1);
+$("#vPrev").onclick = () => showShot(gi - 1);
+viewer.onclick = (e) => { if (e.target === viewer) closeViewer(); };
+let tx = null;
+viewer.addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+viewer.addEventListener("touchend", (e) => {
+  if (tx === null) return;
+  const d = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(d) > 50) showShot(d < 0 ? gi + 1 : gi - 1);   // السحب لليسار = التالي (اتجاه RTL)
+}, { passive: true });
 function closeSheet() { sheet.hidden = true; if (lastFocus) lastFocus.focus(); }
 $("#close").onclick = closeSheet;
 sheet.onclick = (e) => { if (e.target === sheet) closeSheet(); };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
+document.addEventListener("keydown", (e) => {
+  if (!viewer.hidden) {
+    if (e.key === "Escape") closeViewer();
+    else if (e.key === "ArrowLeft") showShot(gi + 1);
+    else if (e.key === "ArrowRight") showShot(gi - 1);
+    return;
+  }
+  if (e.key === "Escape" && !sheet.hidden) closeSheet();
+});
 
 paintChips();
 render();

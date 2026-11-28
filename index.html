@@ -30,9 +30,17 @@
     <button id="close" class="close" aria-label="إغلاق">×</button>
     <div class="head"><img id="sIcon" alt=""><div><h2 id="sName"></h2><p id="sCat"></p></div></div>
     <a id="sInstall" class="install" download>تثبيت</a>
+    <div id="sShots" class="shots" hidden aria-label="لقطات الشاشة"></div>
     <p id="sDesc" class="desc"></p>
     <p class="note">بعد التحميل افتح الملف، وإن طلب منك الجهاز فعّل «السماح بالتثبيت من هذا المصدر». التطبيقات لأجهزة أندرويد.</p>
   </div>
+</div>
+<div id="viewer" class="viewer" hidden>
+  <button id="vClose" class="vbtn vclose" aria-label="إغلاق">×</button>
+  <button id="vNext" class="vbtn vnext" aria-label="اللقطة التالية">‹</button>
+  <button id="vPrev" class="vbtn vprev" aria-label="اللقطة السابقة">›</button>
+  <img id="vImg" alt="لقطة شاشة">
+  <span id="vCount" class="vcount"></span>
 </div>
 <script src="apps.js"></script>
 <script src="script.js"></script>

@@ -41,4 +41,17 @@ main h2{font-size:1.1rem;margin:22px 0 12px}
 .wa{display:inline-block;margin:10px 0 18px;padding:10px 24px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:500}
 .about .end{color:var(--text)}
 .about .dua{color:var(--gold);font-size:1.05rem;margin-top:14px}
-@media(prefers-reduced-motion:reduce){.panel{animation:none}}
+.shots{display:flex;gap:10px;overflow-x:auto;margin:0 0 16px;padding-bottom:8px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.shots[hidden]{display:none}
+.shots button{flex:none;padding:0;border:0;background:none;cursor:zoom-in;scroll-snap-align:start}
+.shots img{display:block;height:220px;min-width:100px;width:auto;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.viewer{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:56px 12px;background:rgba(0,0,0,.92)}
+.viewer[hidden]{display:none}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.vbtn{position:absolute;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:1.6rem;line-height:1;cursor:pointer}
+.vclose{top:10px;left:12px}
+.vnext{left:12px;top:50%;margin-top:-22px}
+.vprev{right:12px;top:50%;margin-top:-22px}
+.vcount{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#fff;font-size:.85rem}
+.viewer.single .vnext,.viewer.single .vprev,.viewer.single .vcount{display:none}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}.shots{scroll-behavior:auto}}
