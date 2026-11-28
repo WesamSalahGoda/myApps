@@ -14,7 +14,7 @@ const APPS = [
   { id: "voice_books", name: "مكتبة الكتب الصوتية", cat: 1, available: true, desc: "استمع إلى مختلف الكتب الإسلامية بصوت مشاهير العلماء والدعاة." },
   { id: "azkary", name: "أذكاري", cat: 2, available: true, desc: "أذكار الاستيقاظ، وأذكار الصباح والمساء، وأذكار النوم." },
   { id: "azkar_clock", name: "ساعة الأذكار", cat: 2, available: true, desc: "ساعة متحركة تُعرض على الشاشة ومعها أذكار متنوعة." },
-  { id: "qr_scanner", name: "قارئ QR Code", cat: 3, available: true, desc: "برنامج لقراءة رمز QR Code." },
+  { id: "qr_scanner", name: "قارئ QR Code", cat: 3, available: false, desc: "برنامج لقراءة رمز QR Code." },
   { id: "pic_generator", name: "مولّد الصور", cat: 3, available: true, desc: "يولّد الصور بالذكاء الاصطناعي." },
   { id: "age_calc", name: "حساب السن", cat: 3, available: true, desc: "يحسب سن الطالب في أول أكتوبر، ويحسب درجات الطالب الأزهري." },
   { id: "text_to_speach", name: "محوّل النص إلى كلام", cat: 3, available: false, desc: "يحوّل النص إلى كلام ويحفظه في ملف mp3." },
