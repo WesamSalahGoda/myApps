@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم التطبيقات</title>
+<style>
+:root{--bg:#0e1714;--sf:#16231f;--ln:#243630;--tx:#e8f0ec;--mu:#93a89f;--ac:#2fbf8a;--on:#06251a;--gd:#e3b95a;--rd:#e5736b;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{color:var(--gd);font-size:1.4rem;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 18px}
+section{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:1.05rem}
+input,select,textarea{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit}
+textarea{resize:vertical}
+label{display:block;margin:10px 0 4px;color:var(--mu);font-size:.9rem}
+button{padding:8px 16px;border-radius:999px;border:1px solid var(--ac);background:transparent;color:var(--ac);font:inherit;cursor:pointer}
+button.main{background:var(--ac);color:var(--on);font-weight:700}
+button.del{border-color:var(--rd);color:var(--rd)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.row .grow{flex:1;min-width:0}
+.row small{color:var(--mu)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#out{direction:ltr;text-align:left;font:13px/1.5 Consolas,monospace;height:300px}
+.hint{color:var(--mu);font-size:.85rem;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>لوحة تحكم التطبيقات</h1>
+<p class="sub">عدّل البيانات هنا، ثم انسخ ملف apps.js الناتج أو نزّله وارفعه إلى GitHub.</p>
+
+<section>
+  <h2>رابط ملفات APK</h2>
+  <input id="base" dir="ltr" aria-label="رابط ملفات APK">
+</section>
+
+<section>
+  <h2>الأقسام</h2>
+  <div id="cats"></div>
+  <div class="row"><input id="newCat" class="grow" placeholder="اسم قسم جديد" aria-label="قسم جديد"><button id="addCat">إضافة قسم</button></div>
+</section>
+
+<section>
+  <h2>التطبيقات</h2>
+  <div id="apps"></div>
+</section>
+
+<section>
+  <h2 id="formTitle">إضافة تطبيق</h2>
+  <label for="fId">المعرّف (اسم ملف APK والأيقونة، إنجليزي بدون مسافات)</label>
+  <input id="fId" dir="ltr" placeholder="mushafy">
+  <label for="fName">اسم التطبيق</label>
+  <input id="fName">
+  <label for="fCat">القسم</label>
+  <select id="fCat"></select>
+  <label for="fDesc">الوصف</label>
+  <textarea id="fDesc" rows="4"></textarea>
+  <div class="bar" style="margin-top:14px">
+    <button id="save" class="main">إضافة التطبيق</button>
+    <button id="cancel" hidden>إلغاء التعديل</button>
+  </div>
+</section>
+
+<section>
+  <h2>ملف apps.js الناتج</h2>
+  <div class="bar">
+    <button id="copy" class="main">نسخ</button>
+    <button id="dl">تنزيل apps.js</button>
+    <button id="imp">استيراد apps.js</button>
+    <input id="file" type="file" accept=".js" hidden>
+  </div>
+  <textarea id="out" readonly aria-label="ملف apps.js"></textarea>
+  <p class="hint">يتحدّث الناتج تلقائيًا مع كل تعديل. إن فتحت هذه اللوحة بجوار ملف apps.js الحالي فستقرأ بياناته تلقائيًا.</p>
+</section>
+</main>
+
+<script src="apps.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const J = JSON.stringify;
+let base = typeof APK_BASE !== "undefined" ? APK_BASE : "https://github.com/WesamSalahGoda/myApps/releases/download/apps/";
+let cats = typeof CATEGORIES !== "undefined" ? [...CATEGORIES] : [];
+let apps = typeof APPS !== "undefined" ? APPS.map(a => ({ ...a })) : [];
+let editing = -1;
+
+function btn(text, cls, fn) { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; }
+
+function output() {
+  const lines = apps.map(a => `  { id: ${J(a.id)}, name: ${J(a.name)}, cat: ${a.cat}, desc: ${J(a.desc)} }`).join(",\n");
+  $("#out").value =
+`// رابط مجلد ملفات APK في GitHub Releases
+const APK_BASE = ${J(base)};
+
+const CATEGORIES = ${J(cats)};
+
+// id = اسم ملف APK = اسم الأيقونة (Icons/<id>.jpg)
+const APPS = [
+${lines}
+];
+`;
+}
+
+function renderCats() {
+  const box = $("#cats"); box.innerHTML = "";
+  cats.forEach((c, i) => {
+    const row = document.createElement("div"); row.className = "row";
+    const inp = document.createElement("input"); inp.className = "grow"; inp.value = c;
+    inp.setAttribute("aria-label", "اسم القسم");
+    inp.oninput = () => { cats[i] = inp.value; fillSelect(); renderApps(); output(); };
+    row.append(inp, btn("حذف", "del", () => {
+      if (apps.some(a => a.cat === i)) return alert("لا يمكن حذف قسم فيه تطبيقات. انقل تطبيقاته إلى قسم آخر أولًا.");
+      cats.splice(i, 1);
+      apps.forEach(a => { if (a.cat > i) a.cat--; });
+      refresh();
+    }));
+    box.appendChild(row);
+  });
+}
+
+function fillSelect() {
+  const sel = $("#fCat"), keep = sel.value;
+  sel.innerHTML = "";
+  cats.forEach((c, i) => sel.add(new Option(c || "(بدون اسم)", i)));
+  if (keep && keep < cats.length) sel.value = keep;
+}
+
+function renderApps() {
+  const box = $("#apps"); box.innerHTML = "";
+  if (!apps.length) box.innerHTML = '<p class="hint">لا توجد تطبيقات بعد.</p>';
+  apps.forEach((a, i) => {
+    const row = document.createElement("div"); row.className = "row";
+    const t = document.createElement("div"); t.className = "grow";
+    t.innerHTML = "<strong></strong> <small></small>";
+    t.firstChild.textContent = a.name;
+    t.lastChild.textContent = `${a.id} · ${cats[a.cat] ?? "؟"}`;
+    row.append(t,
+      btn("تعديل", "", () => startEdit(i)),
+      btn("حذف", "del", () => { if (confirm(`حذف «${a.name}» من القائمة؟`)) { apps.splice(i, 1); if (editing === i) resetForm(); refresh(); } }));
+    box.appendChild(row);
+  });
+}
+
+function startEdit(i) {
+  editing = i; const a = apps[i];
+  $("#fId").value = a.id; $("#fName").value = a.name; $("#fCat").value = a.cat; $("#fDesc").value = a.desc;
+  $("#formTitle").textContent = "تعديل: " + a.name;
+  $("#save").textContent = "حفظ التعديل"; $("#cancel").hidden = false;
+  $("#fName").scrollIntoView({ behavior: "smooth", block: "center" }); $("#fName").focus();
+}
+function resetForm() {
+  editing = -1;
+  ["#fId", "#fName", "#fDesc"].forEach(s => $(s).value = "");
+  $("#formTitle").textContent = "إضافة تطبيق"; $("#save").textContent = "إضافة التطبيق"; $("#cancel").hidden = true;
+}
+
+$("#save").onclick = () => {
+  const id = $("#fId").value.trim(), name = $("#fName").value.trim(), desc = $("#fDesc").value.trim();
+  if (!cats.length) return alert("أضف قسمًا واحدًا على الأقل أولًا.");
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return alert("المعرّف: حروف إنجليزية وأرقام و _ و - فقط، بدون مسافات.");
+  if (!name || !desc) return alert("اكتب اسم التطبيق ووصفه.");
+  if (apps.some((a, i) => a.id === id && i !== editing)) return alert("هذا المعرّف مستخدم لتطبيق آخر.");
+  const app = { id, name, cat: Number($("#fCat").value), desc };
+  if (editing >= 0) apps[editing] = app; else apps.push(app);
+  resetForm(); refresh();
+};
+$("#cancel").onclick = resetForm;
+
+$("#addCat").onclick = () => {
+  const v = $("#newCat").value.trim(); if (!v) return;
+  cats.push(v); $("#newCat").value = ""; refresh();
+};
+$("#base").oninput = (e) => { base = e.target.value.trim(); output(); };
+
+$("#copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("#out").value); }
+  catch (e) { $("#out").select(); document.execCommand("copy"); }
+  $("#copy").textContent = "تم النسخ ✓"; setTimeout(() => $("#copy").textContent = "نسخ", 1800);
+};
+$("#dl").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("#out").value], { type: "text/javascript" }));
+  a.download = "apps.js"; a.click(); URL.revokeObjectURL(a.href);
+};
+$("#imp").onclick = () => $("#file").click();
+$("#file").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = new Function((await f.text()) + ";return {APK_BASE,CATEGORIES,APPS}")();
+    base = d.APK_BASE; cats = [...d.CATEGORIES]; apps = d.APPS.map(a => ({ ...a }));
+    $("#base").value = base; resetForm(); refresh();
+  } catch (err) { alert("تعذّرت قراءة الملف. تأكد أنه ملف apps.js صحيح."); }
+  e.target.value = "";
+};
+
+function refresh() { renderCats(); fillSelect(); renderApps(); output(); }
+$("#base").value = base;
+refresh();
+</script>
+</body>
+</html>
