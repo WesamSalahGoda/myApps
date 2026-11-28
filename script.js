@@ -29,7 +29,7 @@ function paintChips() {
 function card(a) {
   const b = document.createElement("button");
   b.className = "card";
-  b.innerHTML = `<img src="icons/${a.id}.jpg" alt="" loading="lazy"><span></span>`;
+  b.innerHTML = `<img src="Icons/${a.id}.jpg" alt="" loading="lazy"><span></span>`;
   b.lastChild.textContent = a.name;
   b.onclick = () => openSheet(a, b);
   return b;
@@ -53,7 +53,7 @@ $("#q").oninput = (e) => { query = e.target.value; render(); };
 /* نافذة التفاصيل */
 function openSheet(a, from) {
   lastFocus = from;
-  $("#sIcon").src = `icons/${a.id}.jpg`;
+  $("#sIcon").src = `Icons/${a.id}.jpg`;
   $("#sName").textContent = a.name;
   $("#sCat").textContent = CATEGORIES[a.cat];
   $("#sDesc").textContent = a.desc;
