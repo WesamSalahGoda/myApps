@@ -24,6 +24,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 #out{direction:ltr;text-align:left;font:13px/1.5 Consolas,monospace;height:300px}
 .chk{display:flex;align-items:center;gap:8px;color:var(--tx);margin-top:12px}.chk input{width:auto}
+.chk.mini{margin:0;font-size:.9rem;white-space:nowrap}
 .hint{color:var(--mu);font-size:.85rem;margin:8px 0 0}
 </style>
 </head>
@@ -128,6 +129,19 @@ function fillSelect() {
   if (keep && keep < cats.length) sel.value = keep;
 }
 
+function avail(a) {
+  const lab = document.createElement("label"); lab.className = "chk mini";
+  const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = a.available !== false;
+  cb.setAttribute("aria-label", "متاح: " + a.name);
+  cb.onchange = () => {
+    a.available = cb.checked;
+    if (apps[editing] === a) $("#fAvail").checked = cb.checked;
+    renderApps(); output();
+  };
+  lab.append(cb, "متاح");
+  return lab;
+}
+
 function renderApps() {
   const box = $("#apps"); box.innerHTML = "";
   if (!apps.length) box.innerHTML = '<p class="hint">لا توجد تطبيقات بعد.</p>';
@@ -137,7 +151,7 @@ function renderApps() {
     t.innerHTML = "<strong></strong> <small></small>";
     t.firstChild.textContent = a.name;
     t.lastChild.textContent = `${a.id} · ${cats[a.cat] ?? "؟"}${a.available === false ? " · غير متاح" : ""}`;
-    row.append(t,
+    row.append(t, avail(a),
       btn("تعديل", "", () => startEdit(i)),
       btn("حذف", "del", () => { if (confirm(`حذف «${a.name}» من القائمة؟`)) { apps.splice(i, 1); if (editing === i) resetForm(); refresh(); } }));
     box.appendChild(row);
