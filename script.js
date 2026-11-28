@@ -28,9 +28,10 @@ function paintChips() {
 /* القائمة */
 function card(a) {
   const b = document.createElement("button");
-  b.className = "card";
+  b.className = "card" + (a.available === false ? " off" : "");
   b.innerHTML = `<img src="Icons/${a.id}.jpg" alt="" loading="lazy"><span></span>`;
   b.lastChild.textContent = a.name;
+  if (a.available === false) { const t = document.createElement("em"); t.textContent = "غير متاح"; b.appendChild(t); }
   b.onclick = () => openSheet(a, b);
   return b;
 }
@@ -57,7 +58,11 @@ function openSheet(a, from) {
   $("#sName").textContent = a.name;
   $("#sCat").textContent = CATEGORIES[a.cat];
   $("#sDesc").textContent = a.desc;
-  $("#sInstall").href = APK_BASE + a.id + ".apk";
+  const ins = $("#sInstall"), off = a.available === false;
+  ins.classList.toggle("off", off);
+  ins.textContent = off ? "غير متاح حالياً" : "تثبيت";
+  if (off) { ins.removeAttribute("href"); ins.removeAttribute("download"); ins.setAttribute("aria-disabled", "true"); }
+  else { ins.href = APK_BASE + a.id + ".apk"; ins.setAttribute("download", ""); ins.removeAttribute("aria-disabled"); }
   sheet.hidden = false;
   $("#close").focus();
 }
