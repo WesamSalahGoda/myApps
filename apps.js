@@ -1,5 +1,5 @@
 // رابط مجلد ملفات APK في GitHub Releases
-const APK_BASE = "https://github.com/WesamSalahGoda/myApps/releases/download/apps/suduku.apk";
+const APK_BASE = "https://github.com/WesamSalahGoda/myApps/releases/download/apps/";
 
 const CATEGORIES = ["القرآن الكريم","التجويد والعلوم الشرعية","الأذكار","أدوات","ألعاب"];
 
