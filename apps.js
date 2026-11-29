@@ -1,7 +1,7 @@
 // رابط مجلد ملفات APK في GitHub Releases
 const APK_BASE = "https://github.com/WesamSalahGoda/myApps/releases/download/apps/";
 
-const CATEGORIES = ["القرآن الكريم","التجويد والعلوم الشرعية","الأذكار","أدوات","ألعاب"];
+const CATEGORIES = ["القرآن الكريم","التجويد والعلوم الشرعية","الأذكار","أدوات","الألعاب والمسابقات"];
 
 // id = اسم ملف APK = اسم الأيقونة (Icons/<id>.jpg)
 const APPS = [
@@ -20,5 +20,5 @@ const APPS = [
   { id: "text_to_speach", name: "محوّل النص إلى كلام", cat: 3, available: false, shots: 0, desc: "يحوّل النص إلى كلام ويحفظه في ملف mp3." },
   { id: "suduku", name: "سودوكو", cat: 4, available: true, shots: 2, desc: "لعبة سودوكو للتسلية وتنشيط الذاكرة.\n\"لا تجعل الألعاب تلهيك عن ذكر الله\"" },
   { id: "schedule", name: "الجدول التفاعلي", cat: 3, available: true, shots: 0, desc: "لتنظيم ومتابعة الحصص الأسبوعية، يتيح عرض الجدول الدراسي، معرفة الحصة الحالية والقادمة مع عدّاد زمني، متابعة الحصص الفارغة، وإمكانية تعديل الجدول وحفظ البيانات، مع واجهة سهلة الاستخدام تعرض الوقت والتاريخ بشكل مباشر." },
-  { id: "memory", name: "لعبة الذاكرة", cat: 4, available: true, shots: 2, desc: "لعبة ذكاء وتنشيط للذاكرة.\n\"لا تجعل الألعاب تلهيك عن ذكر الله\"" }
+  { id: "memory", name: "لعبة الذاكرة", cat: 4, available: true, shots: 2, desc: "لعبة ذكاء للتسلية وتنشيط الذاكرة.\n\"لا تجعل الألعاب تلهيك عن ذكر الله\"" }
 ];
