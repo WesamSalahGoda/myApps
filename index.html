@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -14,14 +14,16 @@
 <header class="top">
   <div class="top-inner">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div class="brand-mark" aria-hidden="true">
+        <img src="logo.jpg" alt="شعار تطبيقاتي">
+      </div>
       <div>
         <h1>تطبيقاتي</h1>
         <small>م / وسام صلاح جودة</small>
       </div>
     </div>
 
-    <button id="theme" class="theme-btn" type="button" aria-label="تبديل بين الوضع الداكن والوضع الأبيض"></button>
+    <button id="theme" class="theme-btn" type="button" aria-label="تبديل بين الوضع الفاتح والوضع الداكن"></button>
   </div>
 </header>
 
@@ -34,8 +36,11 @@
   </div>
 </section>
 
-<div class="chips-bar">
-  <nav id="chips" class="chips" aria-label="التصنيفات"></nav>
+<div class="filter-bar">
+  <label for="catSelect" class="filter-label">التصنيف:</label>
+  <div class="select-wrap">
+    <select id="catSelect" class="cat-select" aria-label="اختيار تصنيف التطبيقات"></select>
+  </div>
 </div>
 
 <main id="list"></main>
@@ -45,13 +50,24 @@
     <span class="about-badge">عن المطوّر</span>
     <h2>م / وسام صلاح جودة</h2>
     <p class="role">مطور تطبيقات أندرويد، ومنشئ محتوى تعليمي</p>
-    <a class="wa" href="https://wa.me/201013742974" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-      </svg>
-      <span>تواصل معي عبر واتساب</span>
-    </a>
-    <p class="end">جميع هذه التطبيقات مجانية لوجه الله تعالى، بلا مقابل أو إعلانات، فإن نفعكم الله بها فلا تنسوني من صالح دعائكم.</p>
+
+    <div class="social-actions">
+      <a class="wa" href="https://wa.me/201013742974" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+        </svg>
+        <span>تواصل معي عبر واتساب</span>
+      </a>
+
+      <a class="yt" href="https://www.youtube.com/@MrWesamSalah" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+        </svg>
+        <span>قناتي على اليوتيوب</span>
+      </a>
+    </div>
+
+    <p class="end">جميع هذه التطبيقات مجانية لوجه الله تعالى، بلا مقابل أو إعلانات<br>فإن نفعكم الله بها فلا تنسوني من صالح دعائكم.</p>
     <p class="dua">«رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ»</p>
   </div>
 </footer>
@@ -67,7 +83,7 @@
         <h2 id="sName"></h2>
       </div>
     </div>
-    <a id="sInstall" class="install" download>تثبيت التطبيق</a>
+    <a id="sInstall" class="install" download>تنزيل وتثبيت التطبيق</a>
     <div id="sShots" class="shots" hidden aria-label="لقطات الشاشة"></div>
     <div class="desc-box">
       <h3>نبذة عن التطبيق</h3>

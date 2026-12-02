@@ -1,6 +1,13 @@
 const $ = (s) => document.querySelector(s);
-const list = $("#list"), chips = $("#chips"), sheet = $("#sheet");
-let cat = -1, lastFocus = null;
+const list = $("#list"), catSelect = $("#catSelect"), sheet = $("#sheet");
+
+/*
+ * قيم الفلترة:
+ * "all"       => جميع التطبيقات
+ * "available" => التطبيقات المتاحة
+ * رقم (0..n)  => فهرس التصنيف داخل CATEGORIES
+ */
+let filterMode = "all", lastFocus = null;
 
 /* منع التكبير والتصغير في الصفحة */
 document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
@@ -18,23 +25,23 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* التبديل الصريح بين الوضع الداكن والوضع الأبيض فقط (وليس حسب الجهاز) */
+/* التبديل الصريح بين الوضع الفاتح والوضع الداكن (الافتراضي: الفاتح، وليس حسب النظام) */
 const root = document.documentElement;
 function normalizeTheme(val) {
-  return val === "light" ? "light" : "dark";
+  return val === "dark" ? "dark" : "light";
 }
 try {
   root.dataset.theme = normalizeTheme(localStorage.getItem("theme"));
 } catch (e) {
-  root.dataset.theme = "dark";
+  root.dataset.theme = "light";
 }
 
 function paintTheme() {
   const isDark = normalizeTheme(root.dataset.theme) === "dark";
   $("#theme").innerHTML = isDark
-    ? '<span aria-hidden="true">☀</span><span>أبيض</span>'
+    ? '<span aria-hidden="true">☀</span><span>فاتح</span>'
     : '<span aria-hidden="true">☾</span><span>داكن</span>';
-  $("#theme").setAttribute("aria-pressed", String(!isDark));
+  $("#theme").setAttribute("aria-pressed", String(isDark));
 }
 
 $("#theme").onclick = () => {
@@ -45,18 +52,34 @@ $("#theme").onclick = () => {
 };
 paintTheme();
 
-/* التصنيفات */
-function paintChips() {
-  chips.innerHTML = "";
-  ["الكل", ...CATEGORIES].forEach((name, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = name;
-    b.setAttribute("aria-pressed", String(i - 1 === cat));
-    b.onclick = () => { cat = i - 1; paintChips(); render(); };
-    chips.appendChild(b);
+/* قائمة التصنيفات المنسدلة */
+function buildCategorySelect() {
+  catSelect.innerHTML = "";
+
+  const optAll = document.createElement("option");
+  optAll.value = "all";
+  optAll.textContent = "جميع التطبيقات";
+  catSelect.appendChild(optAll);
+
+  const optAvail = document.createElement("option");
+  optAvail.value = "available";
+  optAvail.textContent = "التطبيقات المتاحة";
+  catSelect.appendChild(optAvail);
+
+  CATEGORIES.forEach((name, idx) => {
+    const opt = document.createElement("option");
+    opt.value = String(idx);
+    opt.textContent = name;
+    catSelect.appendChild(opt);
   });
+
+  catSelect.value = filterMode;
 }
+
+catSelect.addEventListener("change", () => {
+  filterMode = catSelect.value;
+  render();
+});
 
 /* القائمة */
 function card(a) {
@@ -74,11 +97,17 @@ function card(a) {
   return b;
 }
 
+function matchesFilter(app) {
+  if (filterMode === "all") return true;
+  if (filterMode === "available") return app.available !== false;
+  return app.cat === Number(filterMode);
+}
+
 function render() {
   list.innerHTML = "";
-  const shown = APPS.filter(a => (cat < 0 || a.cat === cat));
+  const shown = APPS.filter(matchesFilter);
   if (!shown.length) {
-    list.innerHTML = '<p class="empty">لا توجد تطبيقات متاحة في هذا التصنيف.</p>';
+    list.innerHTML = '<p class="empty">لا توجد تطبيقات مطابقة لهذا الاختيار.</p>';
     return;
   }
   CATEGORIES.forEach((name, i) => {
@@ -102,7 +131,7 @@ function openSheet(a, from) {
   $("#sDesc").textContent = a.desc;
   const ins = $("#sInstall"), off = a.available === false;
   ins.classList.toggle("off", off);
-  ins.textContent = off ? "غير متاح حالياً" : "تثبيت التطبيق";
+  ins.textContent = off ? "غير متاح حالياً" : "تنزيل وتثبيت التطبيق";
   if (off) {
     ins.removeAttribute("href");
     ins.removeAttribute("download");
@@ -197,5 +226,5 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !sheet.hidden) closeSheet();
 });
 
-paintChips();
+buildCategorySelect();
 render();
