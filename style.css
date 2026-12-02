@@ -16,6 +16,10 @@
   --on-accent: #ffffff;
   --gold: #b45309;
   --gold-soft: rgba(180, 83, 9, 0.12);
+  --wa-bg: #25d366;
+  --wa-hover: #1ebe5d;
+  --wa-text: #072612;
+  --wa-shadow: rgba(37, 211, 102, 0.34);
   --yt-bg: #dc2626;
   --yt-shadow: rgba(220, 38, 38, 0.32);
   --shadow-card: 0 8px 22px -10px rgba(28, 36, 43, 0.10);
@@ -40,6 +44,10 @@
   --on-accent: #062220;
   --gold: #fbbf24;
   --gold-soft: rgba(251, 191, 36, 0.14);
+  --wa-bg: #16a34a;
+  --wa-hover: #15803d;
+  --wa-text: #ffffff;
+  --wa-shadow: rgba(22, 163, 74, 0.36);
   --yt-bg: #ef4444;
   --yt-shadow: rgba(239, 68, 68, 0.35);
   --shadow-card: 0 10px 26px -10px rgba(0, 0, 0, 0.65);
@@ -447,14 +455,19 @@ main h2 {
   border-radius: 14px;
   text-decoration: none;
   font-size: 0.9rem;
-  font-weight: 600;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  font-weight: 700;
+  transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
 }
 
 .wa {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: var(--on-accent);
-  box-shadow: 0 10px 22px -8px var(--accent-soft);
+  background: var(--wa-bg);
+  color: var(--wa-text);
+  box-shadow: 0 10px 22px -8px var(--wa-shadow);
+}
+
+.wa:hover {
+  background: var(--wa-hover);
+  transform: translateY(-2px);
 }
 
 .yt {
@@ -463,7 +476,6 @@ main h2 {
   box-shadow: 0 10px 22px -8px var(--yt-shadow);
 }
 
-.wa:hover,
 .yt:hover {
   transform: translateY(-2px);
   opacity: 0.96;
@@ -640,10 +652,10 @@ main h2 {
   margin-bottom: 14px;
 }
 
-.desc {
-  margin: 0;
-  font-size: 0.92rem;
-  white-space: pre-line;
+.desc-box h3 {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  color: var(--accent);
 }
 
 .desc {
