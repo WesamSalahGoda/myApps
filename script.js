@@ -122,13 +122,48 @@ function render() {
   });
 }
 
+/* عرض الوصف مع تلوين السطر الثاني إن وُجد */
+function renderDesc(el, rawDesc) {
+  el.textContent = "";
+  const text = rawDesc || "";
+  const breakIndex = text.indexOf("\n");
+  if (breakIndex === -1) {
+    el.textContent = text;
+    return;
+  }
+  const firstPart = text.slice(0, breakIndex);
+  const secondPart = text.slice(breakIndex + 1);
+
+  el.appendChild(document.createTextNode(firstPart));
+  if (secondPart) {
+    el.appendChild(document.createElement("br"));
+    const span = document.createElement("span");
+    span.className = "desc-second-line";
+    span.textContent = secondPart;
+    el.appendChild(span);
+  }
+}
+
+/* عرض سطر التنبيه المخصص للتطبيق إن وُجد */
+function renderNoteLine(el, noteLine) {
+  const cleanNote = (noteLine || "").trim();
+  if (!cleanNote) {
+    el.textContent = "";
+    el.hidden = true;
+    return;
+  }
+  el.textContent = cleanNote;
+  el.hidden = false;
+}
+
 /* نافذة التفاصيل */
 function openSheet(a, from) {
   lastFocus = from;
   $("#sIcon").src = `Icons/${a.id}.jpg`;
   $("#sName").textContent = a.name;
   $("#sCat").textContent = CATEGORIES[a.cat];
-  $("#sDesc").textContent = a.desc;
+  renderDesc($("#sDesc"), a.desc);
+  renderNoteLine($("#sNoteLine"), a.noteLine);
   const ins = $("#sInstall"), off = a.available === false;
   ins.classList.toggle("off", off);
   ins.textContent = off ? "غير متاح حالياً" : "تنزيل وتثبيت التطبيق";
