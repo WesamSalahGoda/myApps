@@ -26,12 +26,15 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .chk{display:flex;align-items:center;gap:8px;color:var(--tx);margin-top:12px}.chk input{width:auto}
 .chk.mini{margin:0;font-size:.9rem;white-space:nowrap}
 .hint{color:var(--mu);font-size:.85rem;margin:8px 0 0}
+.c-box{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:12px}
+.c-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:.88rem}
+.c-item:last-child{border-bottom:none}
 </style>
 </head>
 <body>
 <main>
 <h1>لوحة تحكم التطبيقات</h1>
-<p class="sub">عدّل البيانات هنا، ثم انسخ ملف apps.js الناتج أو نزّله وارفعه إلى GitHub.</p>
+<p class="sub">عدّل البيانات والتعليقات المعتمدة هنا، ثم انسخ ملف apps.js الناتج أو نزّله وارفعه إلى GitHub.</p>
 
 <section>
   <h2>رابط ملفات APK</h2>
@@ -57,14 +60,32 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
   <input id="fName">
   <label for="fCat">القسم</label>
   <select id="fCat"></select>
-  <label for="fDesc">الوصف</label>
-  <textarea id="fDesc" rows="4"></textarea>
+  <label for="fDesc">الوصف (يُنسّق تلقائياً: العناوين المنتهية بـ : والنقاط المبدوءة برمز تعبيري)</label>
+  <textarea id="fDesc" rows="5"></textarea>
   <label for="fNote">سطر تنبيه / تذكير أسفل الوصف (اختياري)</label>
   <input id="fNote" placeholder='مثال: "لا تجعل الألعاب تلهيك عن ذكر الله"'>
   <label for="fShots">عدد لقطات الشاشة (0 إلى 12)</label>
   <input id="fShots" type="number" min="0" max="12" value="0" dir="ltr">
   <p class="hint">ارفع الصور إلى مجلد Shots/المعرّف بأسماء 1.jpg و2.jpg و3.jpg ... بالترتيب.</p>
   <label class="chk"><input type="checkbox" id="fAvail" checked> متاح للتحميل</label>
+
+  <div class="c-box">
+    <strong>💬 التعليقات المعتمدة لهذا التطبيق</strong>
+    <div id="fCommentsList"></div>
+    <div class="row" style="margin-top:8px">
+      <input id="cAuthor" placeholder="اسم المعلّق">
+      <select id="cRating" style="max-width:110px">
+        <option value="5">5 نجوم</option>
+        <option value="4">4 نجوم</option>
+        <option value="3">3 نجوم</option>
+      </select>
+    </div>
+    <div class="row">
+      <input id="cBody" class="grow" placeholder="نص التعليق...">
+      <button type="button" id="addCommentBtn">إضافة تعليق</button>
+    </div>
+  </div>
+
   <div class="bar" style="margin-top:14px">
     <button id="save" class="main">إضافة التطبيق</button>
     <button id="cancel" hidden>إلغاء التعديل</button>
@@ -80,7 +101,6 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
     <input id="file" type="file" accept=".js" hidden>
   </div>
   <textarea id="out" readonly aria-label="ملف apps.js"></textarea>
-  <p class="hint">يتحدّث الناتج تلقائيًا مع كل تعديل. إن فتحت هذه اللوحة بجوار ملف apps.js الحالي فستقرأ بياناته تلقائيًا.</p>
 </section>
 </main>
 
@@ -90,20 +110,47 @@ const $ = (s) => document.querySelector(s);
 const J = JSON.stringify;
 let base = typeof APK_BASE !== "undefined" ? APK_BASE : "https://github.com/WesamSalahGoda/myApps/releases/download/apps/";
 let cats = typeof CATEGORIES !== "undefined" ? [...CATEGORIES] : [];
-let apps = typeof APPS !== "undefined" ? APPS.map(a => ({ ...a, noteLine: a.noteLine || "" })) : [];
+let apps = typeof APPS !== "undefined" ? APPS.map(a => ({ ...a, noteLine: a.noteLine || "", comments: Array.isArray(a.comments) ? [...a.comments] : [] })) : [];
 let editing = -1;
+let tempComments = [];
 
-function btn(text, cls, fn) { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; }
-
+function btn(text, cls, fn) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; if (cls) b.className = cls; b.onclick = fn; return b; }
 function shotsOf(a) { return Math.min(Math.max(parseInt(a.shots, 10) || 0, 0), 12); }
-
 function noteOf(a) { return (a.noteLine || "").trim(); }
+
+function renderTempComments() {
+  const box = $("#fCommentsList");
+  box.innerHTML = "";
+  if (!tempComments.length) {
+    box.innerHTML = '<p class="hint">لا توجد تعليقات مضافة لهذا التطبيق.</p>';
+    return;
+  }
+  tempComments.forEach((c, idx) => {
+    const div = document.createElement("div");
+    div.className = "c-item";
+    div.innerHTML = `<span><strong>${c.user}</strong> (${c.rating}★): ${c.text}</span>`;
+    div.appendChild(btn("حذف", "del", () => { tempComments.splice(idx, 1); renderTempComments(); }));
+    box.appendChild(div);
+  });
+}
+
+$("#addCommentBtn").onclick = () => {
+  const user = $("#cAuthor").value.trim() || "مستخدم";
+  const text = $("#cBody").value.trim();
+  const rating = Number($("#cRating").value) || 5;
+  if (!text) return alert("اكتب نص التعليق أولاً.");
+  tempComments.push({ user, rating, text });
+  $("#cAuthor").value = "";
+  $("#cBody").value = "";
+  renderTempComments();
+};
 
 function output() {
   const lines = apps.map(a => {
     const n = noteOf(a);
     const notePart = n ? `, noteLine: ${J(n)}` : "";
-    return `  { id: ${J(a.id)}, name: ${J(a.name)}, cat: ${a.cat}, available: ${a.available !== false}, shots: ${shotsOf(a)}, desc: ${J(a.desc)}${notePart} }`;
+    const commPart = (a.comments && a.comments.length) ? `, comments: ${J(a.comments)}` : "";
+    return `  { id: ${J(a.id)}, name: ${J(a.name)}, cat: ${a.cat}, available: ${a.available !== false}, shots: ${shotsOf(a)}, desc: ${J(a.desc)}${notePart}${commPart} }`;
   }).join(",\n");
   $("#out").value =
 `// رابط مجلد ملفات APK في GitHub Releases
@@ -123,10 +170,9 @@ function renderCats() {
   cats.forEach((c, i) => {
     const row = document.createElement("div"); row.className = "row";
     const inp = document.createElement("input"); inp.className = "grow"; inp.value = c;
-    inp.setAttribute("aria-label", "اسم القسم");
     inp.oninput = () => { cats[i] = inp.value; fillSelect(); renderApps(); output(); };
     row.append(inp, btn("حذف", "del", () => {
-      if (apps.some(a => a.cat === i)) return alert("لا يمكن حذف قسم فيه تطبيقات. انقل تطبيقاته إلى قسم آخر أولًا.");
+      if (apps.some(a => a.cat === i)) return alert("لا يمكن حذف قسم فيه تطبيقات.");
       cats.splice(i, 1);
       apps.forEach(a => { if (a.cat > i) a.cat--; });
       refresh();
@@ -145,7 +191,6 @@ function fillSelect() {
 function avail(a) {
   const lab = document.createElement("label"); lab.className = "chk mini";
   const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = a.available !== false;
-  cb.setAttribute("aria-label", "متاح: " + a.name);
   cb.onchange = () => {
     a.available = cb.checked;
     if (apps[editing] === a) $("#fAvail").checked = cb.checked;
@@ -163,35 +208,45 @@ function renderApps() {
     const t = document.createElement("div"); t.className = "grow";
     t.innerHTML = "<strong></strong> <small></small>";
     t.firstChild.textContent = a.name;
-    t.lastChild.textContent = `${a.id} · ${cats[a.cat] ?? "؟"}${a.available === false ? " · غير متاح" : ""} · ${shotsOf(a)} لقطات${noteOf(a) ? " · تنبيه" : ""}`;
+    const cCount = (a.comments && a.comments.length) ? ` · ${a.comments.length} تعليقات` : "";
+    t.lastChild.textContent = `${a.id} · ${cats[a.cat] ?? "؟"}${a.available === false ? " · غير متاح" : ""} · ${shotsOf(a)} لقطات${cCount}`;
     row.append(t, avail(a),
       btn("تعديل", "", () => startEdit(i)),
-      btn("حذف", "del", () => { if (confirm(`حذف «${a.name}» من القائمة؟`)) { apps.splice(i, 1); if (editing === i) resetForm(); refresh(); } }));
+      btn("حذف", "del", () => { if (confirm(`حذف «${a.name}»؟`)) { apps.splice(i, 1); if (editing === i) resetForm(); refresh(); } }));
     box.appendChild(row);
   });
 }
 
 function startEdit(i) {
   editing = i; const a = apps[i];
-  $("#fId").value = a.id; $("#fName").value = a.name; $("#fCat").value = a.cat; $("#fDesc").value = a.desc; $("#fNote").value = noteOf(a); $("#fAvail").checked = a.available !== false; $("#fShots").value = shotsOf(a);
+  $("#fId").value = a.id; $("#fName").value = a.name; $("#fCat").value = a.cat;
+  $("#fDesc").value = a.desc; $("#fNote").value = noteOf(a);
+  $("#fAvail").checked = a.available !== false; $("#fShots").value = shotsOf(a);
+  tempComments = Array.isArray(a.comments) ? a.comments.map(c => ({ ...c })) : [];
+  renderTempComments();
   $("#formTitle").textContent = "تعديل: " + a.name;
   $("#save").textContent = "حفظ التعديل"; $("#cancel").hidden = false;
-  $("#fName").scrollIntoView({ behavior: "smooth", block: "center" }); $("#fName").focus();
+  $("#fName").scrollIntoView({ behavior: "smooth", block: "center" });
 }
+
 function resetForm() {
   editing = -1;
-  ["#fId", "#fName", "#fDesc", "#fNote"].forEach(s => $(s).value = ""); $("#fAvail").checked = true; $("#fShots").value = 0;
+  tempComments = [];
+  renderTempComments();
+  ["#fId", "#fName", "#fDesc", "#fNote", "#cAuthor", "#cBody"].forEach(s => $(s).value = "");
+  $("#fAvail").checked = true; $("#fShots").value = 0;
   $("#formTitle").textContent = "إضافة تطبيق"; $("#save").textContent = "إضافة التطبيق"; $("#cancel").hidden = true;
 }
 
 $("#save").onclick = () => {
   const id = $("#fId").value.trim(), name = $("#fName").value.trim(), desc = $("#fDesc").value.trim(), noteLine = $("#fNote").value.trim();
   if (!cats.length) return alert("أضف قسمًا واحدًا على الأقل أولًا.");
-  if (!/^[A-Za-z0-9_-]+$/.test(id)) return alert("المعرّف: حروف إنجليزية وأرقام و _ و - فقط، بدون مسافات.");
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return alert("المعرّف: حروف إنجليزية وأرقام و _ و - فقط.");
   if (!name || !desc) return alert("اكتب اسم التطبيق ووصفه.");
   if (apps.some((a, i) => a.id === id && i !== editing)) return alert("هذا المعرّف مستخدم لتطبيق آخر.");
   const app = { id, name, cat: Number($("#fCat").value), desc, available: $("#fAvail").checked, shots: shotsOf({ shots: $("#fShots").value }) };
   if (noteLine) app.noteLine = noteLine;
+  if (tempComments.length) app.comments = [...tempComments];
   if (editing >= 0) apps[editing] = app; else apps.push(app);
   resetForm(); refresh();
 };
@@ -202,12 +257,6 @@ $("#addCat").onclick = () => {
   cats.push(v); $("#newCat").value = ""; refresh();
 };
 $("#base").oninput = (e) => { base = e.target.value.trim(); output(); };
-$("#base").onchange = (e) => {
-  // يجب أن يكون رابط المجلد وينتهي بـ / وليس رابط ملف APK
-  let v = e.target.value.trim().replace(/[^\/]*\.apk$/i, "");
-  if (v && !v.endsWith("/")) v += "/";
-  base = v; e.target.value = v; output();
-};
 
 $("#copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("#out").value); }
@@ -224,14 +273,16 @@ $("#file").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const d = new Function((await f.text()) + ";return {APK_BASE,CATEGORIES,APPS}")();
-    base = d.APK_BASE; cats = [...d.CATEGORIES]; apps = d.APPS.map(a => ({ ...a, noteLine: a.noteLine || "" }));
+    base = d.APK_BASE; cats = [...d.CATEGORIES];
+    apps = d.APPS.map(a => ({ ...a, noteLine: a.noteLine || "", comments: Array.isArray(a.comments) ? [...a.comments] : [] }));
     $("#base").value = base; resetForm(); refresh();
-  } catch (err) { alert("تعذّرت قراءة الملف. تأكد أنه ملف apps.js صحيح."); }
+  } catch (err) { alert("تعذّرت قراءة الملف."); }
   e.target.value = "";
 };
 
 function refresh() { renderCats(); fillSelect(); renderApps(); output(); }
 $("#base").value = base;
+renderTempComments();
 refresh();
 </script>
 </body>
