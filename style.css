@@ -190,7 +190,7 @@ input, textarea {
   transform: scale(0.96);
 }
 
-/* --- شريط ترحيبي + لوحة الإحصائيات --- */
+/* --- شريط ترحيبي + ملخص التطبيقات --- */
 .hero-banner {
   max-width: 1060px;
   margin: 14px auto 0;
@@ -228,13 +228,6 @@ input, textarea {
   gap: 10px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
-}
-
-@media (min-width: 640px) {
-  .stats-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-  }
 }
 
 .stat-item {
@@ -399,7 +392,7 @@ main h2 small {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 16px 10px 12px;
+  padding: 16px 10px 14px;
   color: inherit;
   font: inherit;
   box-shadow: var(--shadow-card);
@@ -442,19 +435,6 @@ main h2 small {
   font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.35;
-}
-
-.card-stats {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
-  width: 100%;
-  font-size: 0.7rem;
-  color: var(--muted);
 }
 
 .card.off img {
@@ -709,15 +689,6 @@ main h2 small {
   margin: 0;
   font-size: 1.22rem;
   font-weight: 700;
-}
-
-.app-mini-stats {
-  display: flex;
-  gap: 12px;
-  margin-top: 5px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--muted);
 }
 
 .install {

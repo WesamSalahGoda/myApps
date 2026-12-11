@@ -1,7 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const list = $("#list"), catSelect = $("#catSelect"), searchInput = $("#searchInput"), sheet = $("#sheet");
 const WHATSAPP_NUMBER = "201013742974";
-const COUNTER_NS = "wesamsalahgoda_myapps_v1";
 
 let filterMode = "all", searchQuery = "", currentApp = null, selectedRating = 5;
 
@@ -46,66 +45,12 @@ $("#theme").onclick = () => {
 };
 paintTheme();
 
-/* =========================================================
-   نظام الإحصائيات (عدادات التصفح والتحميل لكل تطبيق وللموقع)
-   ========================================================= */
-const statsCache = JSON.parse(localStorage.getItem("myapps_stats_cache") || "{}");
-
-function saveStatsCache() {
-  try { localStorage.setItem("myapps_stats_cache", JSON.stringify(statsCache)); } catch (e) {}
-}
-
-async function hitCounter(key, increment = false) {
-  const endpoint = increment ? "up" : "get";
-  try {
-    const res = await fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/${key}/${endpoint}`);
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    const count = Number(data.count) || 0;
-    statsCache[key] = count;
-    saveStatsCache();
-    return count;
-  } catch (e) {
-    if (increment) {
-      statsCache[key] = (statsCache[key] || 0) + 1;
-      saveStatsCache();
-    }
-    return statsCache[key] || 0;
-  }
-}
-
-function formatNum(n) {
-  return new Intl.NumberFormat("en-US").format(n || 0);
-}
-
-async function initGlobalStats() {
-  $("#statTotalApps").textContent = formatNum(APPS.length);
-  $("#statAvailApps").textContent = formatNum(APPS.filter(a => a.available !== false).length);
-
-  // تسجيل زيارة الصفحة مرة واحدة في الجلسة
-  const visitedKey = "session_visited_site";
-  const isNewVisit = !sessionStorage.getItem(visitedKey);
-  if (isNewVisit) sessionStorage.setItem(visitedKey, "1");
-
-  const siteViews = await hitCounter("site_views", isNewVisit);
-  const totalDownloads = await hitCounter("total_downloads", false);
-
-  $("#statTotalViews").textContent = formatNum(siteViews);
-  $("#statTotalDownloads").textContent = formatNum(totalDownloads);
-
-  // تحديث عدادات التطبيقات في الخلفية
-  for (const app of APPS) {
-    const v = await hitCounter(`view_${app.id}`, false);
-    const d = await hitCounter(`dl_${app.id}`, false);
-    updateCardStatsUI(app.id, v, d);
-  }
-}
-
-function updateCardStatsUI(appId, views, downloads) {
-  const el = document.querySelector(`[data-stats-id="${appId}"]`);
-  if (el) {
-    el.innerHTML = `<span title="المشاهدات">👁️ ${formatNum(views)}</span><span title="التحميلات">📥 ${formatNum(downloads)}</span>`;
-  }
+/* تحديث الإحصائيات الثابتة للتطبيقات */
+function updateAppSummaryStats() {
+  const totalEl = $("#statTotalApps");
+  const availEl = $("#statAvailApps");
+  if (totalEl) totalEl.textContent = String(APPS.length);
+  if (availEl) availEl.textContent = String(APPS.filter(a => a.available !== false).length);
 }
 
 /* =========================================================
@@ -145,20 +90,13 @@ function card(a) {
   b.type = "button";
   b.className = "card" + (a.available === false ? " off" : "");
 
-  const views = statsCache[`view_${a.id}`] || 0;
-  const dls = statsCache[`dl_${a.id}`] || 0;
-
   b.innerHTML = `
     <img src="Icons/${a.id}.jpg" alt="" loading="lazy">
     <span class="app-title"></span>
     ${a.available === false ? "<em>غير متاح</em>" : ""}
-    <div class="card-stats" data-stats-id="${a.id}">
-      <span title="المشاهدات">👁️ ${formatNum(views)}</span>
-      <span title="التحميلات">📥 ${formatNum(dls)}</span>
-    </div>
   `;
   b.querySelector(".app-title").textContent = a.name;
-  b.onclick = () => openSheet(a, b);
+  b.onclick = () => openSheet(a);
   return b;
 }
 
@@ -200,7 +138,6 @@ function renderFormattedDesc(el, rawDesc) {
   const lines = (rawDesc || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
   lines.forEach(line => {
-    // التحقق إن كان السطر يبدأ برمز تعبيري أو نقطة
     const bulletMatch = line.match(/^([\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}•\-*]+)\s*(.+)$/u);
 
     if (line.endsWith(":") || line.endsWith("：")) {
@@ -271,7 +208,6 @@ function renderComments(app) {
   });
 }
 
-// التحكم في نجوم التقييم
 document.querySelectorAll("#starRating button").forEach(btn => {
   btn.onclick = () => {
     selectedRating = Number(btn.dataset.val);
@@ -281,7 +217,6 @@ document.querySelectorAll("#starRating button").forEach(btn => {
   };
 });
 
-// إرسال التعليق عبر واتساب
 $("#commentForm").onsubmit = (e) => {
   e.preventDefault();
   if (!currentApp) return;
@@ -306,7 +241,7 @@ $("#commentForm").onsubmit = (e) => {
 /* =========================================================
    نافذة التفاصيل
    ========================================================= */
-async function openSheet(a) {
+function openSheet(a) {
   currentApp = a;
   $("#sIcon").src = `Icons/${a.id}.jpg`;
   $("#sName").textContent = a.name;
@@ -315,39 +250,20 @@ async function openSheet(a) {
   renderNoteLine($("#sNoteLine"), a.noteLine);
   renderComments(a);
 
-  // تحديث وعرض إحصائيات التطبيق
-  const curViews = statsCache[`view_${a.id}`] || 0;
-  const curDls = statsCache[`dl_${a.id}`] || 0;
-  $("#sViewsBadge").textContent = `👁️ ${formatNum(curViews)} مشاهدة`;
-  $("#sDownloadsBadge").textContent = `📥 ${formatNum(curDls)} تحميل`;
-
   const ins = $("#sInstall"), off = a.available === false;
   ins.classList.toggle("off", off);
   ins.textContent = off ? "غير متاح حالياً" : "تنزيل وتثبيت التطبيق (APK)";
   if (off) {
     ins.removeAttribute("href");
     ins.removeAttribute("download");
-    ins.onclick = null;
   } else {
     ins.href = APK_BASE + a.id + ".apk";
     ins.setAttribute("download", "");
-    ins.onclick = async () => {
-      const newDls = await hitCounter(`dl_${a.id}`, true);
-      const newTotalDls = await hitCounter("total_downloads", true);
-      $("#sDownloadsBadge").textContent = `📥 ${formatNum(newDls)} تحميل`;
-      $("#statTotalDownloads").textContent = formatNum(newTotalDls);
-      updateCardStatsUI(a.id, statsCache[`view_${a.id}`] || 0, newDls);
-    };
   }
 
   paintShots(a);
   $("#sShots").scrollLeft = 0;
   sheet.hidden = false;
-
-  // تسجيل مشاهدة التطبيق
-  const updatedViews = await hitCounter(`view_${a.id}`, true);
-  $("#sViewsBadge").textContent = `👁️ ${formatNum(updatedViews)} مشاهدة`;
-  updateCardStatsUI(a.id, updatedViews, statsCache[`dl_${a.id}`] || 0);
 }
 
 /* لقطات الشاشة */
@@ -431,5 +347,5 @@ document.addEventListener("keydown", (e) => {
 });
 
 buildCategorySelect();
+updateAppSummaryStats();
 render();
-initGlobalStats();
